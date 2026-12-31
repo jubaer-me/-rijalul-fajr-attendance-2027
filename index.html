@@ -30,26 +30,39 @@ dialog button,main>button{margin:3px}textarea{width:100%;font:inherit;background
 .chk{display:block;padding:6px}.chk input{width:auto;min-height:0}.wide{overflow-x:auto}
 table{border-collapse:collapse;width:100%;margin:8px 0}td,th{border:1px solid var(--line);padding:4px;text-align:left}
 #print{display:none}@media print{body>:not(#print){display:none!important}#print{display:block;color:#000;background:#fff}}
-/* Compact view (visual only) */
-body{font-size:14px;line-height:1.3;padding-bottom:64px}
-header{padding:calc(6px + env(safe-area-inset-top)) 12px 8px;border-bottom-width:3px}
-header h1{font-size:1.1rem}header b{font-size:1.6rem}
-main{padding:6px 8px}
-input,select,button{min-height:40px;padding:5px 10px}
-input,select{font-size:16px;margin:2px 0} /* 16px stops iPhone zooming into fields */
-h2{margin:10px 4px 4px}
-.row{padding:6px 10px;gap:6px}
-.card{margin:4px 0;border-radius:9px;padding:6px 8px}
-.card>div:first-child{flex:1;min-width:0}.card>div:last-child{flex:none;width:86px}
-.card small{font-size:.8rem;line-height:1.25}
-.name{font-size:1rem}em{font-size:.68rem;padding:0 4px}
-.card button{margin:0 0 3px;white-space:nowrap;overflow-wrap:normal}
-.card button[data-mark]{text-transform:uppercase;font-size:.85rem;font-weight:700;min-height:36px;padding:4px;background:var(--card);color:var(--ink);border:2px solid var(--ok)}
-.card button[data-undo]{font-size:.8rem;min-height:32px;padding:3px}
-.card button[data-a="person"]{font-size:.72rem;font-weight:400;min-height:30px;padding:2px;margin-bottom:0;color:var(--mute)}
-.card .ok{display:inline-block;white-space:nowrap;overflow-wrap:normal;font-size:.85rem;background:#0f5c38;color:#fff;border-radius:5px;padding:1px 8px;margin-top:2px}
-nav button{min-height:46px;font-size:.85rem;padding:4px}
-#msg{bottom:56px}
+/* Premium theme (visual only) */
+:root{--bg:#f4f1e6;--card:#fffdf7;--ink:#10291f;--mute:#5b6b62;--line:#d9d2b8;--gold:#b8933f;--c1:#f0f8f1;--c2:#e3f1e8}
+@media(prefers-color-scheme:dark){:root{--bg:#081610;--card:#10261c;--ink:#eaf3ee;--mute:#a5b8ad;--line:#2a4a3a;--c1:#15301f;--c2:#0f261b}}
+body{font-size:14px;line-height:1.35;padding-bottom:70px}
+header{text-align:center;padding:calc(10px + env(safe-area-inset-top)) 10px 12px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' fill='none' stroke='%23e6c77a' stroke-opacity='.2'%3E%3Cpath d='M12 12h24v24H12zM24 7l17 17-17 17L7 24z'/%3E%3C/svg%3E"),linear-gradient(160deg,#06382a,#0f5c40 60%,#17795a);border-bottom:3px solid var(--gold);border-radius:0 0 22px 22px}
+header h1{font:700 1.45rem Georgia,'Times New Roman',serif;letter-spacing:.14em;text-transform:uppercase;color:#fff4d6}
+header h1 small{display:block;color:#e6c77a;font:.75rem/1.5 serif;letter-spacing:.5em}
+header .sub{font-size:.75rem;color:#d8ece1}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;max-width:460px;margin:8px auto 0}
+.stat{border-radius:11px;padding:4px 2px;background:var(--b);color:var(--f);box-shadow:0 3px 8px #0003}
+.stat b{display:block;font-size:1.35rem;line-height:1.2}.stat span{font-size:.68rem;font-weight:600;text-transform:uppercase;letter-spacing:.03em}
+main{padding:8px 10px}
+input,select,button{min-height:40px;padding:6px 10px;border-radius:10px}input,select{font-size:16px}
+button.p{background:linear-gradient(135deg,#0d5a3d,#17805a);border-color:#0d5a3d}
+#find{border-radius:22px;padding-left:16px;box-shadow:0 2px 8px #0d3a2812}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}
+.chips button{min-height:34px;padding:3px 11px;border-radius:18px;font-size:.82rem;background:var(--card)}
+.chips button.on{background:#0d5a3d;color:#fff;border-color:var(--gold)}
+.chips.sub{background:var(--c2);border:1px solid var(--line);border-radius:14px;padding:6px}
+.row{padding:8px 10px}
+.card{margin:7px 0;padding:8px 9px;align-items:center;border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:14px;background:linear-gradient(135deg,var(--card),var(--c1));box-shadow:0 3px 10px #0d3a281c}
+.card .info{margin:0;width:auto;flex:1;min-width:0;display:block;text-align:left;background:none;border:0;padding:0;min-height:44px;font-weight:400;color:inherit}
+.card small{font-size:.76rem;line-height:1.3}.card .name{font-size:1rem}
+em{font-size:.66rem;color:var(--mute);font-weight:600}
+.act{flex:none;width:104px}
+.card .mark{display:flex;margin:0;align-items:center;justify-content:center;gap:4px;width:100%;min-height:42px;padding:4px;border-radius:21px;font-size:.78rem;font-weight:700;white-space:nowrap;overflow-wrap:normal;color:#fff;border:2px solid transparent}
+button.mark{background:linear-gradient(135deg,#127a50,#1d9461);box-shadow:0 3px 7px #127a5055}
+.mark.done{background:#063d29;border-color:#e6c77a}.mark.wait{background:#7a5200}.mark.fail{background:#9d2f26}
+.mark svg{width:15px;height:15px;flex:none;fill:none;stroke:currentColor;stroke-width:2.4}
+.card .state{display:block;font-size:.76rem}
+h2{color:var(--ink)}details>summary.row{border:1px solid var(--line);border-radius:12px;margin:5px 0;justify-content:space-between}
+nav{box-shadow:0 -3px 12px #0002}nav button{min-height:52px;font-size:.82rem;background:var(--card);padding:4px}
+nav button.on{color:#0f7a50;background:var(--c2)}#msg{bottom:62px}
 </style></head><body><div id="app"></div><div id="msg" role="status" popover="manual"></div>
 <script>
 const API='https://script.google.com/macros/s/AKfycbxpTvm582d7saTok7_K_66r5YUUpKKg1KEbL9O2rN_39hTkZ7tViHqa6KGqwJnlDaY7/exec'; // paste your /exec URL here
@@ -130,13 +143,22 @@ function list(){
   const s=sets(),q=find.toLowerCase().trim();
   return D.people.filter(p=>!q||(p.Name+' '+p.ID).toLowerCase().includes(q)).map(p=>person(p,s)).join('')||'<p>No participant found.</p>';
 }
+const ZONE_DEFAULT={'1':[1,2,3,4,17],'2':[5,6,7],'3':[8,9,10,11,12],'4':[13,14,15,16,18]};
+function zones(){
+  const set=D.zones.filter(z=>z.Active==='Yes'),used=new Set(set.flatMap(z=>z.Groups));
+  const off=new Set(D.zones.filter(z=>z.Active!=='Yes').map(z=>z.ID));
+  return [...new Set([...Object.keys(ZONE_DEFAULT),...set.map(z=>z.ID)])].filter(id=>!off.has(id)).map(id=>{
+    const z=set.find(x=>x.ID===id);
+    return {ID:id,Name:z?z.Name:'Zone '+id,Active:'Yes',Groups:z&&z.Groups.length?z.Groups:(ZONE_DEFAULT[id]||[]).filter(n=>!used.has(n))};
+  });
+}
 function buildings(){
   const s=sets(),name=i=>String(i+1).padStart(2,'0')+'. '+D.buildings[i].join(', ');
-  const zones=D.zones.filter(z=>z.Active==='Yes').map(z=>`<div class="row"><div>${esc(z.Name)}<small>${esc(z.Groups.map(n=>name(n-1)).join('; ')||'No buildings yet')}</small></div><b>${D.people.filter(p=>z.Groups.includes(p.Group)).length}</b></div>`).join('');
+  const zoneRows=zones().map(z=>`<div class="row"><div>${esc(z.Name)}<small>${esc(z.Groups.map(n=>name(n-1)).join('; ')||'No buildings yet')}</small></div><b>${D.people.filter(p=>z.Groups.includes(p.Group)).length}</b></div>`).join('');
   const groups=[...D.buildings.map((u,i)=>[i+1,name(i),u]),[0,'Undetermined',['Undetermined']]].map(([no,title,units])=>{
     const g=D.people.filter(p=>p.Group===no);
     return `<details><summary class="row">${esc(title)}<b>${g.filter(p=>s.sent.has(p.ID)).length} / ${g.length}</b></summary>${units.map(u=>{const a=g.filter(p=>p.Unit===u);return `<h2>${esc(u)} (${a.length})</h2>`+a.map(p=>person(p,s)).join('')}).join('')}</details>`}).join('');
-  return '<h2>Zones</h2>'+zones+'<h2>Buildings (present / total)</h2>'+groups;
+  return '<h2>Zones</h2>'+zoneRows+'<h2>Buildings (present / total)</h2>'+groups;
 }
 function more(){
   const rows=Q.map(x=>`<div class="row"><div>${esc(x.id)} on ${esc(x.date)}<small>${esc(x.error||'Waiting')}${x.by!==D.me.id?' (another user must log in to send it)':''}</small></div><button data-drop="${x.op}">Discard</button></div>`).join('');
@@ -152,9 +174,11 @@ function render(){
   const y=scrollY,open=[...document.querySelectorAll('details')].map(d=>d.open);
   if(tab==='more'&&$('#times')?.contains(document.activeElement))return;
   const typing=document.activeElement?.id==='find';
-  $('#app').innerHTML=`<header><h1>Rijalul Fajr</h1><small>${esc(season?season.Name:'No open season')}, ${today()}</small><b>${n}</b> present of ${total} (${total?Math.round(100*n/total):0}%)
-  <small>${s.late?'Absent: '+D.people.filter(p=>!s.sent.has(p.ID)&&!s.wait.has(p.ID)).length+'. ':''}Pending: ${Q.length}. ${esc(state)}</small></header><main>${
-  tab==='today'?`<input id="find" type="search" placeholder="Search name or ID" value="${esc(find)}"><div id="list">${list()}</div>`:tab==='buildings'?buildings():more()}</main>
+  const absent=s.late?D.people.filter(p=>!s.sent.has(p.ID)&&!s.wait.has(p.ID)).length:'–';
+  const stat=(v,l,b,f)=>`<div class="stat" style="--b:${b};--f:${f}"><b>${v}</b><span>${l}</span></div>`;
+  $('#app').innerHTML=`<header><h1><small>☾ ✦ ☽</small>Rijalul Fajr</h1><div class="sub">${esc(season?season.Name:'No open season')} · ${esc(state)}</div>
+  <div class="stats">${stat(total,'Total','#e6f0ff','#163e78')}${stat(n,'Present','#dcf5e4','#0b5c34')}${stat(absent,'Absent','#fde5e2','#96271d')}${stat(Q.length,'Pending','#fff0cc','#7a5200')}${stat((total?Math.round(100*n/total):0)+'%','Attendance','#eee6fb','#4f2d86')}${stat(new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Dhaka',day:'numeric',month:'short'}).format(new Date()),today().slice(0,4),'#fbf3dc','#6b5316')}</div></header><main>${
+  tab==='today'?`<input id="find" type="search" placeholder="Search name or ID" value="${esc(find)}">${filters(s)}<div id="list">${list()}</div>`:tab==='buildings'?buildings():more()}</main>
   <nav>${[['today','Attendance'],['buildings','Buildings'],['more','Sync & more']].map(([k,l])=>`<button data-tab="${k}" class="${tab===k?'on':''}">${l}</button>`).join('')}</nav>`;
   document.querySelectorAll('details').forEach((d,i)=>d.open=!!open[i]);
   const box=$('#find');if(typing&&box){box.focus();box.setSelectionRange(box.value.length,box.value.length)}
@@ -220,21 +244,31 @@ async function api(type,a){
   render();say(r.msg);return r;
 }
 const save=type=>async f=>{await api(type,f);dlg.close()};
-const inFilter=p=>!flt||(flt==='inc'?p.Missing.length:flt[0]==='g'?p.Group===+flt.slice(1):D.zones.find(z=>z.ID===flt.slice(1))?.Groups.includes(p.Group));
+const BN={Aparajita:'অপরাজিতা',Nilanjona:'নীলাঞ্জনা',Hasnahena:'হাসনাহেনা',Sondhamaloti:'সন্ধ্যামালতী',Madhabilata:'মাধবীলতা',Kolaboti:'কলাবতী',Modhumoti:'মধুমতী',Ichamati:'ইসামতি',
+  Karnaphuli:'কর্ণফুলি',Kopotakkho:'কপোতাক্ষ',Karatoya:'করতোয়া',Turag:'তুরাগ',Chameli:'চামেলি',Mollika:'মল্লিকা',Kushiyara:'কুসিয়ারা',Surma:'সুরমা',Dolonchapa:'দোলনচাপা',Teesta:'তিস্তা',Rupsa:'রূপসা',
+  Shapla:'শাপলা',Shimul:'শিমুল',Karabi:'করবী',Kamini:'কামিনী',Krishnachura:'কৃষ্ণচূড়া',Kunjalata:'কুঞ্জলতা',Kolmilota:'কলমিলতা'};
+let unit='';
+const zoneNow=()=>zones().find(z=>'z'+z.ID===flt);
+const inFilter=p=>{if(!flt)return true;if(flt==='inc')return p.Missing.length>0;if(flt==='g0')return !p.Group;const z=zoneNow();return !!z&&z.Groups.includes(p.Group)&&(!unit||p.Unit===unit)};
+function filters(s){
+  const chip=(a,v,t,on)=>`<button type="button" data-a="${a}" data-i="${esc(v)}" class="${on?'on':''}" aria-pressed="${on}">${t}</button>`;
+  const z=zoneNow(),count=test=>{const a=D.people.filter(test);return `${a.filter(p=>s.sent.has(p.ID)).length}/${a.length}`};
+  return `<div class="chips">${chip('zone_pick','','All',!flt)}${zones().map(x=>chip('zone_pick','z'+x.ID,esc(x.Name),flt==='z'+x.ID)).join('')}${chip('zone_pick','inc','Incomplete '+D.people.filter(p=>p.Missing.length).length,flt==='inc')}${chip('zone_pick','g0','Undetermined',flt==='g0')}</div>`+
+    (z?`<div class="chips sub">${chip('unit_pick','','All in '+esc(z.Name),!unit)}${[...z.Groups].sort((a,b)=>a-b).flatMap(n=>D.buildings[n-1].map(u=>chip('unit_pick',u,`${n}. ${esc(BN[u]||u)} <small style="display:inline;color:inherit">${count(p=>p.Unit===u)}</small>`,unit===u))).join('')}</div>`:'');
+}
 list=()=>{const s=sets(),q=find.toLowerCase().trim(),a=D.people.filter(p=>inFilter(p)&&(!q||(p.Name+' '+p.ID).toLowerCase().includes(q)));
-  return `<small>${a.length} participants</small>`+a.map(p=>person(p,s)).join('')};
+  return `<small>${a.length} participants</small>`+(a.map(p=>person(p,s)).join('')||'<p>No participant found.</p>')};
+const ring='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M7 12.5l3.5 3.5L17 9"/></svg>';
+const mayUndo=(id,s)=>s.sent.has(id)?D.me.admin||D.marks.some(m=>m[0]===today()&&m[2]===id&&m[3]===D.me.name&&Date.now()-m[4]<120000):s.wait.has(id);
 person=(p,s)=>{
   const id=esc(p.ID),w=s.wait.get(p.ID),sent=s.sent.has(p.ID);
-  const state=sent?'<span class="ok">PRESENT</span>':w?(w.error?`<span class="no">Not saved: ${esc(w.error)}</span>`:'Present, waiting to sync'):s.late?'<span class="no">ABSENT</span>':'';
-  const own=D.marks.some(m=>m[0]===today()&&m[2]===p.ID&&m[3]===D.me.name&&Date.now()-m[4]<120000);
-  const act=sent?(D.me.admin||own?`<button data-undo="${id}">Undo</button>`:''):w?`<button data-undo="${id}">Undo</button>`:`<button class="p" data-mark="${id}">Present</button>`;
+  const state=sent?'':w?(w.error?`<span class="no state">Not saved: ${esc(w.error)}</span>`:'<span class="state">Waiting to sync</span>'):s.late?'<span class="no state">ABSENT</span>':'';
+  const act=sent?`<div class="mark done">${ring}PRESENT</div>`:w?`<div class="mark ${w.error?'fail':'wait'}">${w.error?'NOT SAVED':ring+'PRESENT'}</div>`:`<button type="button" class="mark" data-mark="${id}">${ring}PRESENT</button>`;
   const ph=[p.OwnPhone,p.GuardianPhone].filter(Boolean).join(', ');
-  return `<div class="row card"><div><b class="name">${p.Missing.length?'<span class="no">●</span> ':''}${esc(p.Name)}</b> <em>${id}</em>
+  return `<div class="row card"><button type="button" class="info" data-a="person" data-i="${id}"><b class="name">${p.Missing.length?'<span class="no">●</span> ':''}${esc(p.Name)}</b> <em>${id}</em>
   ${ph?`<small>Phone: ${esc(ph)}</small>`:''}<small>${p.Group?String(p.Group).padStart(2,'0')+'. ':''}${esc(p.Unit)}${p.Block?', Block '+esc(p.Block):''}${p.Flat?', Flat '+esc(p.Flat):''}</small>
-  ${p.Guardian?`<small>Guardian: ${esc(p.Guardian)}</small>`:''}<div>${state}</div></div><div>${act}${btn('person','Details',p.ID)}</div></div>`;
+  ${p.Guardian?`<small>Guardian: ${esc(p.Guardian)}</small>`:''}${state}</button><div class="act">${act}</div></div>`;
 };
-const base=render;
-render=()=>{base();if(token&&D&&tab==='today')$('#find')?.insertAdjacentHTML('afterend',sel('flt','Show',[['','Everyone'],['inc','Incomplete profiles'],...D.zones.filter(z=>z.Active==='Yes').map(z=>['z'+z.ID,z.Name]),...D.buildings.map((b,i)=>['g'+(i+1),(i+1)+'. '+b.join(', ')]),['g0','Undetermined']],flt))};
 const oldMore=more;
 more=()=>oldMore()+'<h2>Manage</h2>'+(D.me.canAdd?btn('person','Add participant')+btn('bulk','Bulk add'):'')+btn('report','Reports')+btn('pin','Change my PIN')+(D.me.admin?btn('import','Import CSV')+btn('users','Volunteers')+btn('zones','Zones')+btn('seasons','Seasons')+btn('alias','Building spellings'):'');
 function csvParse(t){const rows=[[]];let c='',q=false;t=t.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n');
@@ -248,14 +282,17 @@ function report(f){
   const table=(h,r)=>`<table><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${r.map(x=>`<tr>${x.map(v=>`<td>${esc(v)}</td>`).join('')}</tr>`).join('')}</table>`;
   return {rows,html:`<h2>${esc(f.season)}: ${days.length} days. Present ${tot[0]}, absent ${tot[1]}</h2>`+
     table(['Date','Present'],days.map(d=>[d,marks.filter(m=>m[0]===d).length]))+
-    table(['Zone or building','Present','Absent','%'],[...D.zones.filter(z=>z.Active==='Yes').map(z=>group(z.Name,p=>z.Groups.includes(p.Group))),...D.buildings.map((b,i)=>group(b.join(', '),p=>p.Group===i+1)),group('Undetermined',p=>!p.Group)])+
+    table(['Zone or building','Present','Absent','%'],[...zones().map(z=>group(z.Name,p=>z.Groups.includes(p.Group))),...D.buildings.map((b,i)=>group(b.join(', '),p=>p.Group===i+1)),group('Undetermined',p=>!p.Group)])+
     table(['ID','Name','Building','Present','Absent','%'],rows)};
 }
 const screens={
   close:()=>dlg.close(),
+  zone_pick:v=>{flt=v;unit='';render()},
+  unit_pick:v=>{unit=v;render()},
+  undoHere:async id=>{dlg.close();await undo(id)},
   person:id=>{const p=D.people.find(x=>x.ID===id),can=id?D.me.canEdit:D.me.canAdd;
     open(`<h2>${p?esc(p.Name)+' '+id:'Add participant'}</h2>${p?.Missing.length?`<p class="no">Missing: ${esc(p.Missing.join(', '))}</p>`:''}
-    ${can?F.map(k=>inp(k,k,p?.[k],k==='Name'?'required':'')).join('')+'<button class="p">Save</button>':''} ${p?btn('history','Attendance history',id):''}`,
+    ${can?F.map(k=>inp(k,k,p?.[k],k==='Name'?'required':'')).join('')+'<button class="p">Save</button>':''} ${p?btn('history','Attendance history',id):''}${p&&mayUndo(id,sets())?btn('undoHere','Undo today’s Present',id):''}`,
     async f=>{if(p){const c={ID:id};F.forEach(k=>{if(f[k]!==p[k])c[k]=f[k]});await api('editPerson',c)}else await api('addPerson',f);dlg.close()})},
   history:async id=>{const h=await call('history',token,id);
     open(`<h2>History of ${esc(id)}</h2>${h.map(m=>item(m.Date+' '+m.Status,m.Season+', by '+m.By+' '+m.Reason,'')).join('')||'<p>No records yet.</p>'}
@@ -280,8 +317,8 @@ const screens={
   users:()=>open('<h2>Volunteers</h2>'+D.users.map(u=>item(u.Name,`${u.Username}, active ${u.Active}, add ${u.CanRegister||'No'}, edit ${u.CanEdit||'No'}`,btn('user','Edit',u.ID))).join('')+btn('user','Add volunteer')),
   user:id=>{const u=D.users.find(x=>x.ID===id)||{};open('<h2>Volunteer</h2>'+inp('name','Name',u.Name,'required')+inp('username','Username',u.Username)+inp('phone','Phone',u.Phone)+inp('email','Email',u.Email)+inp('pin',id?'New PIN (blank keeps old)':'6-digit PIN','','inputmode="numeric"')+
     sel('active','Active',yn,u.Active||'Yes')+sel('canAdd','Can add participants',yn,u.CanRegister||'No')+sel('canEdit','Can edit participants',yn,u.CanEdit||'No')+'<button class="p">Save</button>',f=>save('user')({...f,id}))},
-  zones:()=>open('<h2>Zones</h2>'+D.zones.map(z=>item(z.Name,`Active ${z.Active}. Buildings: ${z.Groups.join(', ')||'none'}`,btn('zone','Edit',z.ID))).join('')+btn('zone','Add zone')),
-  zone:id=>{const z=D.zones.find(x=>x.ID===id)||{Groups:[]};open('<h2>Zone</h2>'+inp('name','Name',z.Name,'required')+sel('active','Active',yn,z.Active||'Yes')+D.buildings.map((b,i)=>`<label class="chk"><input type="checkbox" name="g${i+1}" ${z.Groups.includes(i+1)?'checked':''}> ${i+1}. ${esc(b.join(', '))}</label>`).join('')+'<button class="p">Save</button>',
+  zones:()=>open('<h2>Zones</h2>'+D.zones.map(z=>zones().find(x=>x.ID===z.ID)||z).map(z=>item(z.Name,`Active ${z.Active}. Buildings: ${z.Groups.join(', ')||'none'}`,btn('zone','Edit',z.ID))).join('')+btn('zone','Add zone')),
+  zone:id=>{const z=zones().find(x=>x.ID===id)||D.zones.find(x=>x.ID===id)||{Groups:[]};open('<h2>Zone</h2>'+inp('name','Name',z.Name,'required')+sel('active','Active',yn,z.Active||'Yes')+D.buildings.map((b,i)=>`<label class="chk"><input type="checkbox" name="g${i+1}" ${z.Groups.includes(i+1)?'checked':''}> ${i+1}. ${esc(b.join(', '))}</label>`).join('')+'<button class="p">Save</button>',
     f=>save('zone')({id,name:f.name,active:f.active,groups:D.buildings.map((_,i)=>i+1).filter(n=>f['g'+n])}))},
   alias:()=>open('<h2>Building spellings</h2>'+(D.aliases||[]).map(a=>item(a.Alias,a.Building,'')).join('')+inp('alias','Other spelling','','required')+sel('building','Building',D.buildings.flat().map(n=>[n,n]))+'<button class="p">Save</button>',save('alias')),
   seasons:()=>open('<h2>Seasons</h2>'+D.seasons.map(s=>item(s.Name,`${s.Start} to ${s.End}, ${s.Type}, ${s.Status}`,btn('season','Edit',s.Name))).join('')+btn('season','New season')),
@@ -297,12 +334,17 @@ const screens={
     screens.print=()=>{if(!last)return say('Press Show first');out.innerHTML=last.html;dlg.close();print()}}
 };
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b)return;try{await screens[b.dataset.a](b.dataset.i)}catch(x){alert(x.message)}});
-document.addEventListener('change',e=>{const f=e.target.form;if(e.target.name==='season'&&f?.elements.from){const x=D.seasons.find(y=>y.Name===e.target.value),t=today();f.elements.from.value=x.Start;f.elements.to.value=x.End<t||x.Start>t?x.End:t}
-  if(e.target.name==='flt'){flt=e.target.value;$('#list').innerHTML=list()}});
+document.addEventListener('change',e=>{const f=e.target.form;if(e.target.name==='season'&&f?.elements.from){const x=D.seasons.find(y=>y.Name===e.target.value),t=today();f.elements.from.value=x.Start;f.elements.to.value=x.End<t||x.Start>t?x.End:t}});
+const openDB=v=>new Promise((ok,no)=>{const r=v?indexedDB.open('rijalul-fajr',v):indexedDB.open('rijalul-fajr');
+  r.onupgradeneeded=()=>{const d=r.result;if(!d.objectStoreNames.contains('kv'))d.createObjectStore('kv');if(!d.objectStoreNames.contains('q'))d.createObjectStore('q',{keyPath:'op'})};
+  r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error);r.onblocked=()=>say('Close other tabs of this app, then reopen it')});
+const usable=d=>!!d&&!!d.me&&!!d.settings&&['people','marks','seasons','zones','buildings','users'].every(k=>Array.isArray(d[k]))&&d.people.every(p=>p&&Array.isArray(p.Missing));
 (async()=>{
-  if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
-  db=await new Promise((ok,no)=>{const r=indexedDB.open('rijalul-fajr',1);r.onupgradeneeded=()=>{r.result.createObjectStore('kv');r.result.createObjectStore('q',{keyPath:'op'})};r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+  if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});
+  db=await openDB();
+  if(!['kv','q'].every(n=>db.objectStoreNames.contains(n))){const v=db.version+1;db.close();db=await openDB(v)} // only adds what is missing
   token=await get('token');D=await get('data');await loadQ();
-  if(token&&D){render();await sync();refresh()}else if(token){$('#app').innerHTML='<main><p>Loading…</p></main>';await refresh();if(!D)login()}else login();
+  if(!usable(D))D=null; // outdated copy is ignored and downloaded again; pending records are untouched
+  if(token&&D){render();await sync();refresh()}else if(token){$('#app').innerHTML='<main><p>Loading…</p></main>';await refresh();if(!D)login();else sync()}else login();
 })().catch(e=>say('App could not start: '+e.message));
 </script></body></html>
