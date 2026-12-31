@@ -16,7 +16,7 @@ input,select{width:100%;margin:4px 0}button{cursor:pointer;font-weight:600}.p{ba
 small{color:var(--mute);display:block}header small{color:#fff}.ok{color:var(--ok);font-weight:700}.no{color:var(--no);font-weight:700}
 nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
 nav button{flex:1;border:0;border-radius:0;min-height:56px}nav button.on{box-shadow:inset 0 3px var(--dawn)}
-#msg{position:fixed;left:12px;right:12px;bottom:70px;background:#000;color:#fff;padding:10px;border-radius:8px}#msg:empty{display:none}
+#msg{position:fixed;left:12px;right:12px;bottom:70px;background:#000;color:#fff;padding:10px;border-radius:8px}#msg:empty{display:none}#msg{top:auto;margin:0;width:auto;height:auto;border:0}
 h2{font-size:1rem;margin:18px 4px 6px}
 :root{--bg:#faf7ee;--sky:#0f4c3a;--dawn:#b08d45;--mute:#59665f;--line:#ddd8c6}
 @media(prefers-color-scheme:dark){:root{--bg:#0b1b15;--card:#12291f;--line:#2b4638;--mute:#a3b5aa}}
@@ -30,13 +30,13 @@ dialog button,main>button{margin:3px}textarea{width:100%;font:inherit;background
 .chk{display:block;padding:6px}.chk input{width:auto;min-height:0}.wide{overflow-x:auto}
 table{border-collapse:collapse;width:100%;margin:8px 0}td,th{border:1px solid var(--line);padding:4px;text-align:left}
 #print{display:none}@media print{body>:not(#print){display:none!important}#print{display:block;color:#000;background:#fff}}
-</style></head><body><div id="app"></div><div id="msg" role="status"></div>
+</style></head><body><div id="app"></div><div id="msg" role="status" popover="manual"></div>
 <script>
 const API='https://script.google.com/macros/s/AKfycbwQQLkWDjE3fEH2dPdxYPDOYVUXGtqDftb_c8mNW4qPCZjMro5h0HvUBFdvYamRo5vR/exec'; // paste your /exec URL here
 let db,token,D,Q=[],tab='today',find='',syncing=false,failed='',timer;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const say=t=>{$('#msg').textContent=t;clearTimeout(timer);timer=setTimeout(()=>$('#msg').textContent='',5000)};
+const say=t=>{const m=$('#msg'),pop=on=>{try{m.hidePopover()}catch(e){}if(on)try{m.showPopover()}catch(e){}};m.textContent=t;pop(true);clearTimeout(timer);timer=setTimeout(()=>{m.textContent='';pop(false)},5000)};
 const dhaka=o=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Dhaka',...o}).format(new Date());
 const today=()=>dhaka();
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,10);
@@ -58,8 +58,9 @@ const mine=()=>Q.filter(x=>x.by===D.me.id);
 async function sync(){
   if(syncing||!token||!D||!navigator.onLine)return;
   syncing=true;failed='';render();
+  let all=[];
   try{
-    await loadQ();const all=mine();
+    await loadQ();all=mine();
     for(let i=0;i<all.length;i+=100){
       const batch=all.slice(i,i+100);
       const res=await call('act',token,'sync',{sentAt:Date.now(),items:batch.map(({op,type,id,at})=>({op,type,id,at}))});
@@ -72,6 +73,7 @@ async function sync(){
     }
   }catch(e){failed=e.message}
   syncing=false;await loadQ();render();
+  if(!failed&&mine().some(x=>!x.error&&!all.some(a=>a.op===x.op)))sync();
 }
 async function mark(id){
   if(Q.some(x=>x.id===id&&x.date===today())||D.marks.some(m=>m[2]===id&&m[0]===today()))return;
@@ -83,7 +85,7 @@ async function undo(id){
   const q=Q.find(x=>x.id===id&&x.date===today()&&x.by===D.me.id);
   if(!confirm('Remove this Present mark?'))return;
   try{
-    if(q&&!q.error){await idb('q','readwrite',s=>s.delete(q.op));await loadQ()}
+    if(q){await idb('q','readwrite',s=>s.delete(q.op));await loadQ()}
     else{const r=await call('act',token,'undo',{id,date:today()});D.marks=r.marks;await put('data',D)}
     render();
   }catch(e){say(e.message)}
@@ -135,10 +137,12 @@ function render(){
   tab==='today'?`<input id="find" type="search" placeholder="Search name or ID" value="${esc(find)}"><div id="list">${list()}</div>`:tab==='buildings'?buildings():more()}</main>
   <nav>${[['today','Attendance'],['buildings','Buildings'],['more','Sync & more']].map(([k,l])=>`<button data-tab="${k}" class="${tab===k?'on':''}">${l}</button>`).join('')}</nav>`;
   document.querySelectorAll('details').forEach((d,i)=>d.open=!!open[i]);
-  if(typing&&$('#find'))$('#find').focus();
+  const box=$('#find');if(typing&&box){box.focus();box.setSelectionRange(box.value.length,box.value.length)}
   scrollTo(0,y);
 }
 async function login(){
+  if(dlg.open)dlg.close();
+  $('#app').innerHTML='<header><h1>Rijalul Fajr</h1></header><main><p>Loading…</p></main>';
   let first=false;
   try{first=!(await call('hasAdmin'))}catch(e){say(e.message)}
   const i=(n,l,x='')=>`<label>${l}<input name="${n}" ${x} required></label>`;
@@ -148,10 +152,10 @@ async function login(){
 }
 document.addEventListener('submit',async e=>{
   if(e.target.closest('dialog'))return;
-  e.preventDefault();const f=Object.fromEntries(new FormData(e.target)),b=e.target.querySelector('button');b.disabled=true;
+  e.preventDefault();const f=Object.fromEntries(new FormData(e.target)),b=e.target.querySelector('button');b.disabled=true;say('Please wait…');
   try{
     if(e.target.id==='setup'){await call('createAdmin',f);say('Admin created. Now log in.');await login()}
-    else if(e.target.id==='login'){token=await call('login',f.username,f.pin);await put('token',token);await keep(await call('data',token));render();sync()}
+    else if(e.target.id==='login'){token=await call('login',f.username,f.pin);await put('token',token);await keep(await call('data',token));render();say('Logged in');sync()}
     else{const r=await call('act',token,'time',f);await keep(r.data);document.activeElement.blur();render();say('Times saved')}
   }catch(x){say(x.message)}
   b.disabled=false;
@@ -170,7 +174,7 @@ document.addEventListener('click',async e=>{
   }
 });
 addEventListener('online',async()=>{await sync();refresh()});
-addEventListener('offline',render);
+addEventListener('offline',()=>render());
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){render();sync().then(refresh)}});
 setInterval(()=>{if(Q.length)sync()},60000);
 /* ---------- Management screens ---------- */
@@ -202,7 +206,8 @@ list=()=>{const s=sets(),q=find.toLowerCase().trim(),a=D.people.filter(p=>inFilt
 person=(p,s)=>{
   const id=esc(p.ID),w=s.wait.get(p.ID),sent=s.sent.has(p.ID);
   const state=sent?'<span class="ok">PRESENT</span>':w?(w.error?`<span class="no">Not saved: ${esc(w.error)}</span>`:'Present, waiting to sync'):s.late?'<span class="no">ABSENT</span>':'';
-  const act=sent?(D.me.admin?`<button data-undo="${id}">Undo</button>`:''):w?`<button data-undo="${id}">Undo</button>`:`<button class="p" data-mark="${id}">Present</button>`;
+  const own=D.marks.some(m=>m[0]===today()&&m[2]===p.ID&&m[3]===D.me.name&&Date.now()-m[4]<120000);
+  const act=sent?(D.me.admin||own?`<button data-undo="${id}">Undo</button>`:''):w?`<button data-undo="${id}">Undo</button>`:`<button class="p" data-mark="${id}">Present</button>`;
   const ph=[p.OwnPhone,p.GuardianPhone].filter(Boolean).join(', ');
   return `<div class="row card"><div><b class="name">${p.Missing.length?'<span class="no">●</span> ':''}${esc(p.Name)}</b> <em>${id}</em>
   ${ph?`<small>Phone: ${esc(ph)}</small>`:''}<small>${p.Group?String(p.Group).padStart(2,'0')+'. ':''}${esc(p.Unit)}${p.Block?', Block '+esc(p.Block):''}${p.Flat?', Flat '+esc(p.Flat):''}</small>
@@ -211,7 +216,7 @@ person=(p,s)=>{
 const base=render;
 render=()=>{base();if(token&&D&&tab==='today')$('#find')?.insertAdjacentHTML('afterend',sel('flt','Show',[['','Everyone'],['inc','Incomplete profiles'],...D.zones.filter(z=>z.Active==='Yes').map(z=>['z'+z.ID,z.Name]),...D.buildings.map((b,i)=>['g'+(i+1),(i+1)+'. '+b.join(', ')]),['g0','Undetermined']],flt))};
 const oldMore=more;
-more=()=>oldMore()+'<h2>Manage</h2>'+(D.me.canAdd?btn('person','Add participant')+btn('bulk','Bulk add'):'')+btn('report','Reports')+btn('pin','Change my PIN')+(D.me.admin?btn('import','Import CSV')+btn('users','Volunteers')+btn('zones','Zones')+btn('seasons','Seasons'):'');
+more=()=>oldMore()+'<h2>Manage</h2>'+(D.me.canAdd?btn('person','Add participant')+btn('bulk','Bulk add'):'')+btn('report','Reports')+btn('pin','Change my PIN')+(D.me.admin?btn('import','Import CSV')+btn('users','Volunteers')+btn('zones','Zones')+btn('seasons','Seasons')+btn('alias','Building spellings'):'');
 function csvParse(t){const rows=[[]];let c='',q=false;t=t.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n');
   for(let i=0;i<t.length;i++){const x=t[i];if(q){if(x!=='"')c+=x;else if(t[i+1]==='"'){c+='"';i++}else q=false}else if(x==='"')q=true;else if(x===','||x==='\n'){rows.at(-1).push(c);c='';if(x==='\n')rows.push([])}else c+=x}
   rows.at(-1).push(c);return rows.filter(r=>r.some(v=>v.trim()))}
@@ -234,7 +239,7 @@ const screens={
     async f=>{if(p){const c={ID:id};F.forEach(k=>{if(f[k]!==p[k])c[k]=f[k]});await api('editPerson',c)}else await api('addPerson',f);dlg.close()})},
   history:async id=>{const h=await call('history',token,id);
     open(`<h2>History of ${esc(id)}</h2>${h.map(m=>item(m.Date+' '+m.Status,m.Season+', by '+m.By+' '+m.Reason,'')).join('')||'<p>No records yet.</p>'}
-    ${D.me.admin?'<h2>Add a past day</h2>'+inp('date','Date','','type="date" required')+sel('season','Season',D.seasons.map(s=>[s.Name,s.Name]))+inp('reason','Reason','','required')+'<button class="p">Mark present</button>':''}`,
+    ${D.me.admin?'<h2>Add a past day</h2>'+inp('date','Date','','type="date" required')+sel('season','Season',D.seasons.map(s=>[s.Name,s.Name]),D.season?.Name)+inp('reason','Reason','','required')+'<button class="p">Mark present</button>':''}`,
     async f=>{await api('mark',{id,...f});await screens.history(id)})},
   bulk:()=>{let ops;open(`<h2>Bulk add</h2><p>One person per line: Name, Age, Building, Block, Flat, Phone</p><textarea name="t" rows="8" required></textarea><button class="p">Add all</button><div id="res"></div>`,
     async f=>{const rows=csvParse(f.t);if(rows.length>100)throw new Error('Up to 100 lines at a time');
@@ -258,32 +263,26 @@ const screens={
   zones:()=>open('<h2>Zones</h2>'+D.zones.map(z=>item(z.Name,`Active ${z.Active}. Buildings: ${z.Groups.join(', ')||'none'}`,btn('zone','Edit',z.ID))).join('')+btn('zone','Add zone')),
   zone:id=>{const z=D.zones.find(x=>x.ID===id)||{Groups:[]};open('<h2>Zone</h2>'+inp('name','Name',z.Name,'required')+sel('active','Active',yn,z.Active||'Yes')+D.buildings.map((b,i)=>`<label class="chk"><input type="checkbox" name="g${i+1}" ${z.Groups.includes(i+1)?'checked':''}> ${i+1}. ${esc(b.join(', '))}</label>`).join('')+'<button class="p">Save</button>',
     f=>save('zone')({id,name:f.name,active:f.active,groups:D.buildings.map((_,i)=>i+1).filter(n=>f['g'+n])}))},
+  alias:()=>open('<h2>Building spellings</h2>'+(D.aliases||[]).map(a=>item(a.Alias,a.Building,'')).join('')+inp('alias','Other spelling','','required')+sel('building','Building',D.buildings.flat().map(n=>[n,n]))+'<button class="p">Save</button>',save('alias')),
   seasons:()=>open('<h2>Seasons</h2>'+D.seasons.map(s=>item(s.Name,`${s.Start} to ${s.End}, ${s.Type}, ${s.Status}`,btn('season','Edit',s.Name))).join('')+btn('season','New season')),
   season:n=>{const s=D.seasons.find(x=>x.Name===n)||{};open('<h2>Season</h2>'+inp('name','Name',s.Name,s.Name?'readonly':'required')+inp('start','Start',s.Start,'type="date" required')+inp('end','End',s.End,'type="date" required')+sel('type','Type',[['Official','Official'],['Trial','Trial']],s.Type)+'<button class="p">Save dates</button>'+
     (n?'<p>Set status: '+['Open','Closed','Archived'].map(x=>btn('status',x,x+'|'+n)).join('')+'</p>':''),save('season'))},
   status:async v=>{const [status,name]=v.split('|');if(!confirm(`Set ${name} to ${status}?`))return;await api('season',{name,close:true,status});screens.seasons()},
   pin:()=>open('<h2>Change my PIN</h2>'+inp('oldPin','Old PIN','','type="password" required')+inp('pin','New 6-digit PIN','','type="password" required')+'<button class="p">Change PIN</button>',save('myPin')),
-  report:()=>{let last;open('<h2>Reports</h2>'+sel('season','Season',D.seasons.map(s=>[s.Name,s.Name]),D.season?.Name)+inp('from','From','2027-01-01','type="date" required')+inp('to','To',today(),'type="date" required')+'<button class="p">Show</button> '+btn('csv','Download CSV')+btn('print','Print')+'<div id="res" class="wide"></div>',
+  report:()=>{let last;open('<h2>Reports</h2>'+sel('season','Season',D.seasons.map(s=>[s.Name,s.Name]),D.season?.Name)+inp('from','From',D.season?.Start||D.seasons[0]?.Start||today(),'type="date" required')+inp('to','To',today(),'type="date" required')+'<button class="p">Show</button> '+btn('csv','Download CSV')+btn('print','Print')+(D.me.admin?btn('sheet','Update Sheet report tab'):'')+'<div id="res" class="wide"></div>',
     async f=>{last=report(f);$('#res').innerHTML=last.html});
+    screens.sheet=()=>api('report',{season:dlg.querySelector('[name=season]').value});
     screens.csv=()=>{if(!last)return say('Press Show first');const q=v=>'"'+String(v).replace(/^[=+\-@]/,"'$&").replace(/"/g,'""')+'"';
       const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\uFEFF'+[['ID','Name','Building','Present','Absent','Percent'],...last.rows].map(r=>r.map(q).join(',')).join('\n')],{type:'text/csv'}));a.download='attendance.csv';a.click()};
     screens.print=()=>{if(!last)return say('Press Show first');out.innerHTML=last.html;dlg.close();print()}}
 };
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b)return;try{await screens[b.dataset.a](b.dataset.i)}catch(x){alert(x.message)}});
-document.addEventListener('change',e=>{if(e.target.name==='flt'){flt=e.target.value;$('#list').innerHTML=list()}});
+document.addEventListener('change',e=>{const f=e.target.form;if(e.target.name==='season'&&f?.elements.from){const x=D.seasons.find(y=>y.Name===e.target.value),t=today();f.elements.from.value=x.Start;f.elements.to.value=x.End<t||x.Start>t?x.End:t}
+  if(e.target.name==='flt'){flt=e.target.value;$('#list').innerHTML=list()}});
 (async()=>{
   if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
-  db=await new Promise((ok,no)=>{
-  const r=indexedDB.open('rijalul-fajr',2);
-  r.onupgradeneeded=()=>{
-    const d=r.result;
-    if(!d.objectStoreNames.contains('kv')) d.createObjectStore('kv');
-    if(!d.objectStoreNames.contains('q')) d.createObjectStore('q',{keyPath:'op'});
-  };
-  r.onsuccess=()=>ok(r.result);
-  r.onerror=()=>no(r.error);
-});
+  db=await new Promise((ok,no)=>{const r=indexedDB.open('rijalul-fajr',1);r.onupgradeneeded=()=>{r.result.createObjectStore('kv');r.result.createObjectStore('q',{keyPath:'op'})};r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
   token=await get('token');D=await get('data');await loadQ();
-  if(token&&D){render();await sync();refresh()}else if(token){refresh()}else login();
+  if(token&&D){render();await sync();refresh()}else if(token){$('#app').innerHTML='<main><p>Loading…</p></main>';await refresh();if(!D)login()}else login();
 })().catch(e=>say('App could not start: '+e.message));
 </script></body></html>
