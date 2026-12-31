@@ -1,0 +1,280 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Rijalul Fajr</title><meta name="theme-color" content="#0f4c3a">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600;700&family=Noto+Sans+Bengali:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#eef2f5;--card:#fff;--ink:#14212e;--mute:#566573;--line:#d5dde4;--sky:#0f4c3a;--dawn:#f2b35b;--ok:#17734a;--no:#b3362c}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0c1824;--card:#142536;--ink:#e8eef3;--mute:#9fb0bf;--line:#294055;--ok:#2e9e6b;--no:#e0675c}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,sans-serif;padding-bottom:84px}
+header{background:linear-gradient(var(--sky) 55%,#7a5a63 88%,var(--dawn));color:#fff;padding:calc(14px + env(safe-area-inset-top)) 16px 20px}
+header h1{margin:0;font:600 1.4rem Georgia,serif}header b{font-size:2.6rem}
+main{max-width:640px;margin:auto;padding:12px}
+input,select,button{font:inherit;min-height:46px;border-radius:8px;border:1px solid var(--line);padding:8px 12px;background:var(--card);color:var(--ink)}
+input,select{width:100%;margin:4px 0}button{cursor:pointer;font-weight:600}.p{background:var(--sky);color:#fff}
+.row{display:flex;gap:8px;align-items:center;justify-content:space-between;background:var(--card);border-bottom:1px solid var(--line);padding:9px 12px}
+small{color:var(--mute);display:block}header small{color:#fff}.ok{color:var(--ok);font-weight:700}.no{color:var(--no);font-weight:700}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;border:0;border-radius:0;min-height:56px}nav button.on{box-shadow:inset 0 3px var(--dawn)}
+#msg{position:fixed;left:12px;right:12px;bottom:70px;background:#000;color:#fff;padding:10px;border-radius:8px}#msg:empty{display:none}
+h2{font-size:1rem;margin:18px 4px 6px}
+:root{--bg:#faf7ee;--sky:#0f4c3a;--dawn:#b08d45;--mute:#59665f;--line:#ddd8c6}
+@media(prefers-color-scheme:dark){:root{--bg:#0b1b15;--card:#12291f;--line:#2b4638;--mute:#a3b5aa}}
+body{font-family:'Noto Sans','Noto Sans Bengali',system-ui,sans-serif}
+header{background:var(--sky);border-bottom:4px solid var(--dawn)}
+.card{border:1px solid var(--line);border-radius:12px;margin:8px 0;align-items:flex-start;overflow-wrap:anywhere}
+.name{font-size:1.25rem}em{font-style:normal;font-size:.8rem;border:1px solid var(--dawn);border-radius:6px;padding:1px 5px}
+.card button{display:block;width:100%;margin-bottom:6px}
+dialog{width:min(640px,96vw);max-height:92vh;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);padding:14px}
+dialog button,main>button{margin:3px}textarea{width:100%;font:inherit;background:var(--card);color:var(--ink)}
+.chk{display:block;padding:6px}.chk input{width:auto;min-height:0}.wide{overflow-x:auto}
+table{border-collapse:collapse;width:100%;margin:8px 0}td,th{border:1px solid var(--line);padding:4px;text-align:left}
+#print{display:none}@media print{body>:not(#print){display:none!important}#print{display:block;color:#000;background:#fff}}
+</style></head><body><div id="app"></div><div id="msg" role="status"></div>
+<script>
+const API='https://script.google.com/macros/s/AKfycbwQQLkWDjE3fEH2dPdxYPDOYVUXGtqDftb_c8mNW4qPCZjMro5h0HvUBFdvYamRo5vR/exec'; // paste your /exec URL here
+let db,token,D,Q=[],tab='today',find='',syncing=false,failed='',timer;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const say=t=>{$('#msg').textContent=t;clearTimeout(timer);timer=setTimeout(()=>$('#msg').textContent='',5000)};
+const dhaka=o=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Dhaka',...o}).format(new Date());
+const today=()=>dhaka();
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,10);
+function idb(store,mode,fn){return new Promise((ok,no)=>{const t=db.transaction(store,mode),r=fn(t.objectStore(store));t.oncomplete=()=>ok(r.result);t.onerror=t.onabort=()=>no(t.error)})}
+const put=(k,v)=>idb('kv','readwrite',s=>s.put(v,k));
+const get=k=>idb('kv','readonly',s=>s.get(k));
+const loadQ=async()=>Q=await idb('q','readonly',s=>s.getAll());
+async function call(fn,...args){
+  const c=new AbortController(),t=setTimeout(()=>c.abort(),45000);
+  let j;
+  try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn,args}),signal:c.signal});j=await r.json()}
+  catch(e){throw new Error('Cannot reach the server')}finally{clearTimeout(t)}
+  if(j.error){if(j.error==='Please log in again'){token='';await put('token','');login()}throw new Error(j.error)}
+  return j.ok;
+}
+async function keep(d){D=d;await put('data',d)}
+async function refresh(){if(!token||!navigator.onLine)return;try{await keep(await call('data',token));render()}catch(e){say(e.message)}}
+const mine=()=>Q.filter(x=>x.by===D.me.id);
+async function sync(){
+  if(syncing||!token||!D||!navigator.onLine)return;
+  syncing=true;failed='';render();
+  try{
+    await loadQ();const all=mine();
+    for(let i=0;i<all.length;i+=100){
+      const batch=all.slice(i,i+100);
+      const res=await call('act',token,'sync',{sentAt:Date.now(),items:batch.map(({op,type,id,at})=>({op,type,id,at}))});
+      D.marks=res.marks;await put('data',D);
+      for(const r of res.results){
+        const item=batch.find(x=>x.op===r.op);if(!item)continue;
+        if(r.ok)await idb('q','readwrite',s=>s.delete(r.op)); // only after the server confirms
+        else{failed=r.error;await idb('q','readwrite',s=>s.put({...item,error:r.error}))}
+      }
+    }
+  }catch(e){failed=e.message}
+  syncing=false;await loadQ();render();
+}
+async function mark(id){
+  if(Q.some(x=>x.id===id&&x.date===today())||D.marks.some(m=>m[2]===id&&m[0]===today()))return;
+  const item={op:uid(),type:'mark',id,at:Date.now(),date:today(),by:D.me.id};
+  await idb('q','readwrite',s=>s.put(item));await loadQ();render();say('Kept on this phone. Waiting for server.');sync();
+}
+async function undo(id){
+  if(syncing)return say('Wait for sync to finish');
+  const q=Q.find(x=>x.id===id&&x.date===today()&&x.by===D.me.id);
+  if(!confirm('Remove this Present mark?'))return;
+  try{
+    if(q&&!q.error){await idb('q','readwrite',s=>s.delete(q.op));await loadQ()}
+    else{const r=await call('act',token,'undo',{id,date:today()});D.marks=r.marks;await put('data',D)}
+    render();
+  }catch(e){say(e.message)}
+}
+function absentNow(){
+  const d=today(),open=D.seasons.some(s=>s.Status==='Open'&&s.Start<=d&&d<=s.End);
+  return open&&!!D.cutoff&&dhaka({hour:'2-digit',minute:'2-digit',hourCycle:'h23'})>=D.cutoff;
+}
+function sets(){
+  const d=today();
+  return {sent:new Set(D.marks.filter(m=>m[0]===d).map(m=>m[2])),wait:new Map(Q.filter(x=>x.date===d).map(x=>[x.id,x])),late:absentNow()};
+}
+function person(p,s){
+  let state=s.late?'<span class="no">ABSENT</span>':'',btn=`<button class="p" data-mark="${esc(p.ID)}">Present</button>`;
+  const w=s.wait.get(p.ID);
+  if(s.sent.has(p.ID)){state='<span class="ok">PRESENT</span>';btn=D.me.admin?`<button data-undo="${esc(p.ID)}">Undo</button>`:''}
+  else if(w){state=w.error?`<span class="no">Not saved: ${esc(w.error)}</span>`:'Present, waiting to sync';btn=`<button data-undo="${esc(p.ID)}">Undo</button>`}
+  const miss=p.Missing.length?`<span class="no" title="Missing: ${esc(p.Missing)}">●</span> `:'';
+  return `<div class="row"><div>${miss}${esc(p.Name)}<small>${esc(p.ID)}, ${esc(p.Unit)} ${esc(p.Block)} ${esc(p.Flat)}</small>${state}</div>${btn}</div>`;
+}
+function list(){
+  const s=sets(),q=find.toLowerCase().trim();
+  return D.people.filter(p=>!q||(p.Name+' '+p.ID).toLowerCase().includes(q)).map(p=>person(p,s)).join('')||'<p>No participant found.</p>';
+}
+function buildings(){
+  const s=sets(),name=i=>String(i+1).padStart(2,'0')+'. '+D.buildings[i].join(', ');
+  const zones=D.zones.filter(z=>z.Active==='Yes').map(z=>`<div class="row"><div>${esc(z.Name)}<small>${esc(z.Groups.map(n=>name(n-1)).join('; ')||'No buildings yet')}</small></div><b>${D.people.filter(p=>z.Groups.includes(p.Group)).length}</b></div>`).join('');
+  const groups=[...D.buildings.map((u,i)=>[i+1,name(i),u]),[0,'Undetermined',['Undetermined']]].map(([no,title,units])=>{
+    const g=D.people.filter(p=>p.Group===no);
+    return `<details><summary class="row">${esc(title)}<b>${g.filter(p=>s.sent.has(p.ID)).length} / ${g.length}</b></summary>${units.map(u=>{const a=g.filter(p=>p.Unit===u);return `<h2>${esc(u)} (${a.length})</h2>`+a.map(p=>person(p,s)).join('')}).join('')}</details>`}).join('');
+  return '<h2>Zones</h2>'+zones+'<h2>Buildings (present / total)</h2>'+groups;
+}
+function more(){
+  const rows=Q.map(x=>`<div class="row"><div>${esc(x.id)} on ${esc(x.date)}<small>${esc(x.error||'Waiting')}${x.by!==D.me.id?' (another user must log in to send it)':''}</small></div><button data-drop="${x.op}">Discard</button></div>`).join('');
+  const t=D.settings,f=(n,l,v)=>`<label>${l}<input type="time" name="${n}" value="${esc(v)}"></label>`;
+  return `<h2>Waiting to sync: ${Q.length}</h2>${rows}<p><button class="p" id="sync">Sync now</button> <button id="out">Log out</button></p>`+
+  (D.me.admin?`<form id="times"><h2>Attendance times</h2>${f('start','Start',t.FajrStart)}${f('end','End',t.FajrEnd)}${f('cutoff','Absent after',t.Cutoff)}<button class="p">Save times</button></form>`:'');
+}
+function render(){
+  if(!token||!D)return;
+  const s=sets(),total=D.people.length,n=D.people.filter(p=>s.sent.has(p.ID)).length;
+  const season=D.seasons.find(x=>x.Status==='Open'&&x.Start<=today()&&today()<=x.End);
+  const state=!navigator.onLine?'Offline':syncing?'Syncing':failed?'Sync failed: '+failed:Q.length?'Online':'Synced';
+  const y=scrollY,open=[...document.querySelectorAll('details')].map(d=>d.open);
+  if(tab==='more'&&$('#times')?.contains(document.activeElement))return;
+  const typing=document.activeElement?.id==='find';
+  $('#app').innerHTML=`<header><h1>Rijalul Fajr</h1><small>${esc(season?season.Name:'No open season')}, ${today()}</small><b>${n}</b> present of ${total} (${total?Math.round(100*n/total):0}%)
+  <small>${s.late?'Absent: '+D.people.filter(p=>!s.sent.has(p.ID)&&!s.wait.has(p.ID)).length+'. ':''}Pending: ${Q.length}. ${esc(state)}</small></header><main>${
+  tab==='today'?`<input id="find" type="search" placeholder="Search name or ID" value="${esc(find)}"><div id="list">${list()}</div>`:tab==='buildings'?buildings():more()}</main>
+  <nav>${[['today','Attendance'],['buildings','Buildings'],['more','Sync & more']].map(([k,l])=>`<button data-tab="${k}" class="${tab===k?'on':''}">${l}</button>`).join('')}</nav>`;
+  document.querySelectorAll('details').forEach((d,i)=>d.open=!!open[i]);
+  if(typing&&$('#find'))$('#find').focus();
+  scrollTo(0,y);
+}
+async function login(){
+  let first=false;
+  try{first=!(await call('hasAdmin'))}catch(e){say(e.message)}
+  const i=(n,l,x='')=>`<label>${l}<input name="${n}" ${x} required></label>`;
+  $('#app').innerHTML=`<header><h1>Rijalul Fajr</h1></header><main><form id="${first?'setup':'login'}">
+  ${first?i('code','Setup code')+i('name','Your name')+i('username','Username'):i('username','Username, phone or name')}
+  ${i('pin','6-digit PIN','type="password" inputmode="numeric"')}<button class="p">${first?'Create admin':'Log in'}</button></form></main>`;
+}
+document.addEventListener('submit',async e=>{
+  if(e.target.closest('dialog'))return;
+  e.preventDefault();const f=Object.fromEntries(new FormData(e.target)),b=e.target.querySelector('button');b.disabled=true;
+  try{
+    if(e.target.id==='setup'){await call('createAdmin',f);say('Admin created. Now log in.');await login()}
+    else if(e.target.id==='login'){token=await call('login',f.username,f.pin);await put('token',token);await keep(await call('data',token));render();sync()}
+    else{const r=await call('act',token,'time',f);await keep(r.data);document.activeElement.blur();render();say('Times saved')}
+  }catch(x){say(x.message)}
+  b.disabled=false;
+});
+document.addEventListener('input',e=>{if(e.target.id==='find'){find=e.target.value;$('#list').innerHTML=list()}});
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.tab){tab=d.tab;render();scrollTo(0,0)}
+  if(d.mark)mark(d.mark);
+  if(d.undo)undo(d.undo);
+  if(d.drop&&!syncing&&confirm('Discard this unsent attendance? It cannot be recovered.')){await idb('q','readwrite',s=>s.delete(d.drop));await loadQ();render()}
+  if(b.id==='sync'){await sync();refresh()}
+  if(b.id==='out'){
+    try{await call('logout',token)}catch(x){if(!confirm('Server did not confirm logout. Log out on this phone?'))return}
+    token='';D=null;await put('token','');await put('data',null);login(); // unsent records stay
+  }
+});
+addEventListener('online',async()=>{await sync();refresh()});
+addEventListener('offline',render);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){render();sync().then(refresh)}});
+setInterval(()=>{if(Q.length)sync()},60000);
+/* ---------- Management screens ---------- */
+let flt='';
+const dlg=document.body.appendChild(document.createElement('dialog'));
+const out=document.body.appendChild(document.createElement('div'));out.id='print';
+const F=['Name','Age','Building','Block','Flat','OwnPhone','Guardian','GuardianPhone','Address','Note'];
+const inp=(n,l,v='',x='')=>`<label>${l}<input name="${n}" value="${esc(v)}" ${x}></label>`;
+const sel=(n,l,opts,v)=>`<label>${l}<select name="${n}">${opts.map(([k,t])=>`<option value="${esc(k)}" ${String(k)===String(v)?'selected':''}>${esc(t)}</option>`).join('')}</select></label>`;
+const btn=(a,t,i='')=>`<button type="button" data-a="${a}" data-i="${esc(i)}">${t}</button>`;
+const item=(t,s,b)=>`<div class="row"><div>${esc(t)}<small>${esc(s)}</small></div><div>${b}</div></div>`;
+const yn=[['No','No'],['Yes','Yes']];
+function open(html,submit){
+  dlg.innerHTML=`<form>${html}<p>${btn('close','Close')}</p></form>`;
+  dlg.firstChild.onsubmit=async e=>{e.preventDefault();if(!submit)return;const b=e.submitter;if(b)b.disabled=true;
+    try{await submit(Object.fromEntries(new FormData(e.target)),e.target)}catch(x){alert(x.message)}if(b)b.disabled=false};
+  if(!dlg.open)dlg.showModal();
+}
+async function api(type,a){
+  const r=await call('act',token,type,a);
+  if(r.token){token=r.token;await put('token',token)}
+  if(r.data)await keep(r.data);else if(r.marks){D.marks=r.marks;await put('data',D)}
+  render();say(r.msg);return r;
+}
+const save=type=>async f=>{await api(type,f);dlg.close()};
+const inFilter=p=>!flt||(flt==='inc'?p.Missing.length:flt[0]==='g'?p.Group===+flt.slice(1):D.zones.find(z=>z.ID===flt.slice(1))?.Groups.includes(p.Group));
+list=()=>{const s=sets(),q=find.toLowerCase().trim(),a=D.people.filter(p=>inFilter(p)&&(!q||(p.Name+' '+p.ID).toLowerCase().includes(q)));
+  return `<small>${a.length} participants</small>`+a.map(p=>person(p,s)).join('')};
+person=(p,s)=>{
+  const id=esc(p.ID),w=s.wait.get(p.ID),sent=s.sent.has(p.ID);
+  const state=sent?'<span class="ok">PRESENT</span>':w?(w.error?`<span class="no">Not saved: ${esc(w.error)}</span>`:'Present, waiting to sync'):s.late?'<span class="no">ABSENT</span>':'';
+  const act=sent?(D.me.admin?`<button data-undo="${id}">Undo</button>`:''):w?`<button data-undo="${id}">Undo</button>`:`<button class="p" data-mark="${id}">Present</button>`;
+  const ph=[p.OwnPhone,p.GuardianPhone].filter(Boolean).join(', ');
+  return `<div class="row card"><div><b class="name">${p.Missing.length?'<span class="no">●</span> ':''}${esc(p.Name)}</b> <em>${id}</em>
+  ${ph?`<small>Phone: ${esc(ph)}</small>`:''}<small>${p.Group?String(p.Group).padStart(2,'0')+'. ':''}${esc(p.Unit)}${p.Block?', Block '+esc(p.Block):''}${p.Flat?', Flat '+esc(p.Flat):''}</small>
+  ${p.Guardian?`<small>Guardian: ${esc(p.Guardian)}</small>`:''}<div>${state}</div></div><div>${act}${btn('person','Details',p.ID)}</div></div>`;
+};
+const base=render;
+render=()=>{base();if(token&&D&&tab==='today')$('#find')?.insertAdjacentHTML('afterend',sel('flt','Show',[['','Everyone'],['inc','Incomplete profiles'],...D.zones.filter(z=>z.Active==='Yes').map(z=>['z'+z.ID,z.Name]),...D.buildings.map((b,i)=>['g'+(i+1),(i+1)+'. '+b.join(', ')]),['g0','Undetermined']],flt))};
+const oldMore=more;
+more=()=>oldMore()+'<h2>Manage</h2>'+(D.me.canAdd?btn('person','Add participant')+btn('bulk','Bulk add'):'')+btn('report','Reports')+btn('pin','Change my PIN')+(D.me.admin?btn('import','Import CSV')+btn('users','Volunteers')+btn('zones','Zones')+btn('seasons','Seasons'):'');
+function csvParse(t){const rows=[[]];let c='',q=false;t=t.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n');
+  for(let i=0;i<t.length;i++){const x=t[i];if(q){if(x!=='"')c+=x;else if(t[i+1]==='"'){c+='"';i++}else q=false}else if(x==='"')q=true;else if(x===','||x==='\n'){rows.at(-1).push(c);c='';if(x==='\n')rows.push([])}else c+=x}
+  rows.at(-1).push(c);return rows.filter(r=>r.some(v=>v.trim()))}
+function report(f){
+  const marks=D.marks.filter(m=>m[1]===f.season&&m[0]>=f.from&&m[0]<=f.to),days=[...new Set(marks.map(m=>m[0]))].sort(),has=new Set(marks.map(m=>m[0]+m[2]));
+  const rows=D.people.map(p=>{const mine=days.filter(d=>has.has(d+p.ID)||!p.Created||d>=p.Created),n=mine.filter(d=>has.has(d+p.ID)).length;return [p.ID,p.Name,p.Unit,n,mine.length-n,mine.length?Math.round(100*n/mine.length)+'%':'']});
+  const tot=rows.reduce((a,r)=>[a[0]+r[3],a[1]+r[4]],[0,0]);
+  const group=(t,test)=>{const ids=new Set(D.people.filter(test).map(p=>p.ID));const r=rows.filter(x=>ids.has(x[0])),a=r.reduce((n,x)=>n+x[3],0),b=r.reduce((n,x)=>n+x[4],0);return [t,a,b,a+b?Math.round(100*a/(a+b))+'%':'']};
+  const table=(h,r)=>`<table><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${r.map(x=>`<tr>${x.map(v=>`<td>${esc(v)}</td>`).join('')}</tr>`).join('')}</table>`;
+  return {rows,html:`<h2>${esc(f.season)}: ${days.length} days. Present ${tot[0]}, absent ${tot[1]}</h2>`+
+    table(['Date','Present'],days.map(d=>[d,marks.filter(m=>m[0]===d).length]))+
+    table(['Zone or building','Present','Absent','%'],[...D.zones.filter(z=>z.Active==='Yes').map(z=>group(z.Name,p=>z.Groups.includes(p.Group))),...D.buildings.map((b,i)=>group(b.join(', '),p=>p.Group===i+1)),group('Undetermined',p=>!p.Group)])+
+    table(['ID','Name','Building','Present','Absent','%'],rows)};
+}
+const screens={
+  close:()=>dlg.close(),
+  person:id=>{const p=D.people.find(x=>x.ID===id),can=id?D.me.canEdit:D.me.canAdd;
+    open(`<h2>${p?esc(p.Name)+' '+id:'Add participant'}</h2>${p?.Missing.length?`<p class="no">Missing: ${esc(p.Missing.join(', '))}</p>`:''}
+    ${can?F.map(k=>inp(k,k,p?.[k],k==='Name'?'required':'')).join('')+'<button class="p">Save</button>':''} ${p?btn('history','Attendance history',id):''}`,
+    async f=>{if(p){const c={ID:id};F.forEach(k=>{if(f[k]!==p[k])c[k]=f[k]});await api('editPerson',c)}else await api('addPerson',f);dlg.close()})},
+  history:async id=>{const h=await call('history',token,id);
+    open(`<h2>History of ${esc(id)}</h2>${h.map(m=>item(m.Date+' '+m.Status,m.Season+', by '+m.By+' '+m.Reason,'')).join('')||'<p>No records yet.</p>'}
+    ${D.me.admin?'<h2>Add a past day</h2>'+inp('date','Date','','type="date" required')+sel('season','Season',D.seasons.map(s=>[s.Name,s.Name]))+inp('reason','Reason','','required')+'<button class="p">Mark present</button>':''}`,
+    async f=>{await api('mark',{id,...f});await screens.history(id)})},
+  bulk:()=>{let ops;open(`<h2>Bulk add</h2><p>One person per line: Name, Age, Building, Block, Flat, Phone</p><textarea name="t" rows="8" required></textarea><button class="p">Add all</button><div id="res"></div>`,
+    async f=>{const rows=csvParse(f.t);if(rows.length>100)throw new Error('Up to 100 lines at a time');
+      const key=JSON.stringify(rows);if(ops?.key!==key)ops={key,items:rows.map(r=>{const op=uid();return {op,type:'add',temp:op,at:Date.now(),person:Object.fromEntries(['Name','Age','Building','Block','Flat','OwnPhone'].map((k,i)=>[k,(r[i]||'').trim()]))}})};
+      const r=await api('sync',{items:ops.items,sentAt:Date.now()});if(r.people){D.people=r.people;await put('data',D);render()}
+      $('#res').innerHTML=r.results.map((x,i)=>item(rows[i][0],x.ok?x.id+' '+(x.warning||'added'):x.error,'')).join('')})},
+  import:()=>{open(`<h2>Import CSV</h2><p>First row must be headings, for example Name,Age,Building,OwnPhone,GuardianPhone</p><input type="file" name="file" accept=".csv" required><button class="p">Preview</button>`,async(f,form)=>{
+    const [head,...body]=csvParse(await form.elements.file.files[0].text()),keys=head.map(h=>F.find(k=>k.toLowerCase()===h.trim().toLowerCase()));
+    if(!keys.includes('Name'))throw new Error('A Name heading is required');
+    const rows=body.map(r=>Object.fromEntries(keys.map((k,i)=>[k,(r[i]||'').trim()]).filter(x=>x[0])));
+    const plan=await call('importPreview',token,rows);
+    open('<h2>Check before importing</h2>'+plan.map(r=>{
+      const info=r.status==='update'?r.id+': '+r.diff.map(d=>`${d.field}: ${d.old||'blank'} → ${d.next}`).join('; '):r.status==='possible'?'Possible duplicate of '+r.matches.map(m=>{const p=D.people.find(x=>x.ID===m.ID)||{};return [m.ID,m.Name,p.OwnPhone||p.GuardianPhone,p.Unit].join(' ')}).join('; '):r.status;
+      const pick=r.status==='new'?[['add','Add'],['skip','Skip']]:r.status==='update'?[['skip','Keep old'],['update','Use new']]:r.status==='possible'?[['skip','Skip'],['add','Add as new']]:null;
+      return `<div class="row"><div>${esc(r.name||'(no name)')}<small>${esc(info)}</small>${pick?sel(r.row,'Decision',pick):''}</div></div>`}).join('')+'<button class="p">Confirm import</button>',
+      async d=>{const r=await api('import',{rows,decisions:d});open(`<h2>Import finished</h2><p>${esc(r.msg)}</p>`)});
+  })},
+  users:()=>open('<h2>Volunteers</h2>'+D.users.map(u=>item(u.Name,`${u.Username}, active ${u.Active}, add ${u.CanRegister||'No'}, edit ${u.CanEdit||'No'}`,btn('user','Edit',u.ID))).join('')+btn('user','Add volunteer')),
+  user:id=>{const u=D.users.find(x=>x.ID===id)||{};open('<h2>Volunteer</h2>'+inp('name','Name',u.Name,'required')+inp('username','Username',u.Username)+inp('phone','Phone',u.Phone)+inp('email','Email',u.Email)+inp('pin',id?'New PIN (blank keeps old)':'6-digit PIN','','inputmode="numeric"')+
+    sel('active','Active',yn,u.Active||'Yes')+sel('canAdd','Can add participants',yn,u.CanRegister||'No')+sel('canEdit','Can edit participants',yn,u.CanEdit||'No')+'<button class="p">Save</button>',f=>save('user')({...f,id}))},
+  zones:()=>open('<h2>Zones</h2>'+D.zones.map(z=>item(z.Name,`Active ${z.Active}. Buildings: ${z.Groups.join(', ')||'none'}`,btn('zone','Edit',z.ID))).join('')+btn('zone','Add zone')),
+  zone:id=>{const z=D.zones.find(x=>x.ID===id)||{Groups:[]};open('<h2>Zone</h2>'+inp('name','Name',z.Name,'required')+sel('active','Active',yn,z.Active||'Yes')+D.buildings.map((b,i)=>`<label class="chk"><input type="checkbox" name="g${i+1}" ${z.Groups.includes(i+1)?'checked':''}> ${i+1}. ${esc(b.join(', '))}</label>`).join('')+'<button class="p">Save</button>',
+    f=>save('zone')({id,name:f.name,active:f.active,groups:D.buildings.map((_,i)=>i+1).filter(n=>f['g'+n])}))},
+  seasons:()=>open('<h2>Seasons</h2>'+D.seasons.map(s=>item(s.Name,`${s.Start} to ${s.End}, ${s.Type}, ${s.Status}`,btn('season','Edit',s.Name))).join('')+btn('season','New season')),
+  season:n=>{const s=D.seasons.find(x=>x.Name===n)||{};open('<h2>Season</h2>'+inp('name','Name',s.Name,s.Name?'readonly':'required')+inp('start','Start',s.Start,'type="date" required')+inp('end','End',s.End,'type="date" required')+sel('type','Type',[['Official','Official'],['Trial','Trial']],s.Type)+'<button class="p">Save dates</button>'+
+    (n?'<p>Set status: '+['Open','Closed','Archived'].map(x=>btn('status',x,x+'|'+n)).join('')+'</p>':''),save('season'))},
+  status:async v=>{const [status,name]=v.split('|');if(!confirm(`Set ${name} to ${status}?`))return;await api('season',{name,close:true,status});screens.seasons()},
+  pin:()=>open('<h2>Change my PIN</h2>'+inp('oldPin','Old PIN','','type="password" required')+inp('pin','New 6-digit PIN','','type="password" required')+'<button class="p">Change PIN</button>',save('myPin')),
+  report:()=>{let last;open('<h2>Reports</h2>'+sel('season','Season',D.seasons.map(s=>[s.Name,s.Name]),D.season?.Name)+inp('from','From','2027-01-01','type="date" required')+inp('to','To',today(),'type="date" required')+'<button class="p">Show</button> '+btn('csv','Download CSV')+btn('print','Print')+'<div id="res" class="wide"></div>',
+    async f=>{last=report(f);$('#res').innerHTML=last.html});
+    screens.csv=()=>{if(!last)return say('Press Show first');const q=v=>'"'+String(v).replace(/^[=+\-@]/,"'$&").replace(/"/g,'""')+'"';
+      const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\uFEFF'+[['ID','Name','Building','Present','Absent','Percent'],...last.rows].map(r=>r.map(q).join(',')).join('\n')],{type:'text/csv'}));a.download='attendance.csv';a.click()};
+    screens.print=()=>{if(!last)return say('Press Show first');out.innerHTML=last.html;dlg.close();print()}}
+};
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b)return;try{await screens[b.dataset.a](b.dataset.i)}catch(x){alert(x.message)}});
+document.addEventListener('change',e=>{if(e.target.name==='flt'){flt=e.target.value;$('#list').innerHTML=list()}});
+(async()=>{
+  if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
+  db=await new Promise((ok,no)=>{const r=indexedDB.open('rijalul-fajr',1);r.onupgradeneeded=()=>{r.result.createObjectStore('kv');r.result.createObjectStore('q',{keyPath:'op'})};r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+  token=await get('token');D=await get('data');await loadQ();
+  if(token&&D){render();await sync();refresh()}else if(token){refresh()}else login();
+})().catch(e=>say('App could not start: '+e.message));
+</script></body></html>
