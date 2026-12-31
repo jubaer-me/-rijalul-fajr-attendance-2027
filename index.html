@@ -30,6 +30,26 @@ dialog button,main>button{margin:3px}textarea{width:100%;font:inherit;background
 .chk{display:block;padding:6px}.chk input{width:auto;min-height:0}.wide{overflow-x:auto}
 table{border-collapse:collapse;width:100%;margin:8px 0}td,th{border:1px solid var(--line);padding:4px;text-align:left}
 #print{display:none}@media print{body>:not(#print){display:none!important}#print{display:block;color:#000;background:#fff}}
+/* Compact view (visual only) */
+body{font-size:14px;line-height:1.3;padding-bottom:64px}
+header{padding:calc(6px + env(safe-area-inset-top)) 12px 8px;border-bottom-width:3px}
+header h1{font-size:1.1rem}header b{font-size:1.6rem}
+main{padding:6px 8px}
+input,select,button{min-height:40px;padding:5px 10px}
+input,select{font-size:16px;margin:2px 0} /* 16px stops iPhone zooming into fields */
+h2{margin:10px 4px 4px}
+.row{padding:6px 10px;gap:6px}
+.card{margin:4px 0;border-radius:9px;padding:6px 8px}
+.card>div:first-child{flex:1;min-width:0}.card>div:last-child{flex:none;width:86px}
+.card small{font-size:.8rem;line-height:1.25}
+.name{font-size:1rem}em{font-size:.68rem;padding:0 4px}
+.card button{margin:0 0 3px;white-space:nowrap;overflow-wrap:normal}
+.card button[data-mark]{text-transform:uppercase;font-size:.85rem;font-weight:700;min-height:36px;padding:4px;background:var(--card);color:var(--ink);border:2px solid var(--ok)}
+.card button[data-undo]{font-size:.8rem;min-height:32px;padding:3px}
+.card button[data-a="person"]{font-size:.72rem;font-weight:400;min-height:30px;padding:2px;margin-bottom:0;color:var(--mute)}
+.card .ok{display:inline-block;white-space:nowrap;overflow-wrap:normal;font-size:.85rem;background:#0f5c38;color:#fff;border-radius:5px;padding:1px 8px;margin-top:2px}
+nav button{min-height:46px;font-size:.85rem;padding:4px}
+#msg{bottom:56px}
 </style></head><body><div id="app"></div><div id="msg" role="status" popover="manual"></div>
 <script>
 const API='https://script.google.com/macros/s/AKfycbxpTvm582d7saTok7_K_66r5YUUpKKg1KEbL9O2rN_39hTkZ7tViHqa6KGqwJnlDaY7/exec'; // paste your /exec URL here
